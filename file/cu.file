@@ -78,7 +78,7 @@ function set() {
     [ -r "${FILE_PATH}" ] || cu.errors.die $CU_ERROR_PERMISSION_DENIED "Permission denied: ${FILE_PATH} is not readable, etag can not be matched."
     cat "${FILE_PATH}" 2>/dev/null | cu.sha256sum | grep -q "^${etag}$" || cu.errors.die $CU_ERROR_ETAG_MISMATCH "Etag mismatch for $FILE_PATH"
   fi
-  dd bs=1 2>/dev/null 1> "${FILE_PATH}" || cu.errors.die $CU_ERROR "Failed to set value to file $FILE_PATH"
+  dd bs=1 if=/dev/stdin of="${FILE_PATH}" status=none || cu.errors.die $CU_ERROR "Failed to set value to file $FILE_PATH"
 }
 
 function delete() {
