@@ -25,6 +25,8 @@ parsed_args=$(pflags parse --name "$(basename "$0")" --usage "$(basename "$0") [
   -s k -l kill_after -t number --default '' -h "Time to wait after sending the signal before killing the command.\n If not specified, wait indefinitely for the signal to be processed" -- \
   -l lock_file -t string --default '' -h "Lock file to use for locking. If not specified, no locking will be acquired\n By default, the lock is exclusive" -- \
   -l nonblock -t bool -h "Do not wait for the lock to be acquired. If the lock is not acquired, fail" -- \
+  -l confirmation_hook -t string --default '' -h "Provide a script path or command name which accepts the prompt as stdin and return code 0 if command confirmed or non-zero if command rejected.\n\
+It only takes one value any addtional args to the command must be wrapped in a script." -- \
   ---- "${internal_args[@]}") || exit
 
 eval set -- "${parsed_args}"
@@ -82,13 +84,25 @@ function format_command() {
   cu.strings.join ' ' "${cmd[@]}"
 }
 
+function command_verbose() {
+  echo "Command: $(format_command "${cmd_and_args[@]}")"
+}
+
 [[ "${#@}" -gt 0 ]] && cu.errors.die_usage "Unknown arguments: ${@}"
 [[ "${#cmd_and_args[@]}" -eq 0 ]] && cu.errors.die_usage "No command provided"
 
 [[ "${cmd_and_args[0]}" == -* ]] && cu.errors.die_usage "${cmd_and_args[0]} is not a valid command."
 
-[[ "$FLAGS_verbose" == "true" || "$FLAGS_confirm" == "true" ]] && echo "Command: $(format_command "${cmd_and_args[@]}")"
-[ "$FLAGS_confirm" == "true" ] && { cu.confirm "Confirm command" || exit; }
+[[ "$FLAGS_verbose" == "true" ]] && command_verbose
+
+if [ "$FLAGS_confirm" == "true" ]; then
+  if [ "$FLAGS_confirmation_hook" != "" ]; then
+    command_verbose | "$FLAGS_confirmation_hook" || exit
+  else
+    [[ "$FLAGS_verbose" == "false" ]] && command_verbose
+    cu.confirm "Confirm command" || exit
+  fi
+fi
 
 lock_timeout=""
 [ "$FLAGS_nonblock" == "true" ] && lock_timeout="0"
