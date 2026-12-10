@@ -85,7 +85,7 @@ function format_command() {
 }
 
 function command_verbose() {
-  echo "Command: $(format_command "${cmd_and_args[@]}")"
+  cat <<<"$(format_command "${cmd_and_args[@]}")" 1>&2
 }
 
 [[ "${#@}" -gt 0 ]] && cu.errors.die_usage "Unknown arguments: ${@}"
@@ -97,7 +97,7 @@ function command_verbose() {
 
 if [ "$FLAGS_confirm" == "true" ]; then
   if [ "$FLAGS_confirmation_hook" != "" ]; then
-    command_verbose | "$FLAGS_confirmation_hook" || exit
+    command_verbose 2>&1 | "$FLAGS_confirmation_hook" || exit
   else
     [[ "$FLAGS_verbose" == "false" ]] && command_verbose
     cu.confirm "Confirm command" || exit
