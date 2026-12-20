@@ -19,43 +19,54 @@ Options:
 EOF
 }
 
-first_arg="$1"
-shift || exit 2
+[[ $# -gt 0 ]] || exit 2
 
-case "$first_arg" in
-  -h|--help)
-    usage
-    exit 0
-    ;;
-  --verbose)
-    export FLAG_CU_PERSISTENT_KV_DEBUG_MODE=true
-    ;;
-  list)
-    exec -a "$(basename "$0") list" _cu.persistent_kv.list "$@"
-    ;;
-  get)
-    exec -a "$(basename "$0") get" _cu.persistent_kv.get "$@"
-    ;;
-  set)
-    exec -a "$(basename "$0") set" _cu.persistent_kv.set "$@"
-    ;;
-  delete)
-    exec -a "$(basename "$0") delete" _cu.persistent_kv.delete "$@"
-    ;;
-  etag)
-    exec -a "$(basename "$0") etag" _cu.persistent_kv.etag "$@"
-    ;;
-  chmod)
-    exec -a "$(basename "$0") chmod" _cu.persistent_kv.chmod "$@"
-    ;;
-  chown)
-    exec -a "$(basename "$0") chown" _cu.persistent_kv.chown "$@"
-    ;;
-  configure)
-    exec -a "$(basename "$0") configure" _cu.persistent_kv.configure "$@"
-    ;;
-  *)
-    echo "Unrecognized arguments: $first_arg" >&2
-    exit 2
-    ;;
-esac
+while [[ $# -gt 0 ]]; do
+  arg="$1"
+  shift
+  case "$arg" in
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    --verbose)
+      export FLAG_CU_PERSISTENT_KV_DEBUG_MODE=true
+      ;;
+    list)
+      exec -a "$(basename "$0") list" _cu.persistent_kv.list "$@"
+      exit
+      ;;
+    get)
+      exec -a "$(basename "$0") get" _cu.persistent_kv.get "$@"
+      exit
+      ;;
+    set)
+      exec -a "$(basename "$0") set" _cu.persistent_kv.set "$@"
+      exit
+      ;;
+    delete)
+      exec -a "$(basename "$0") delete" _cu.persistent_kv.delete "$@"
+      exit
+      ;;
+    etag)
+      exec -a "$(basename "$0") etag" _cu.persistent_kv.etag "$@"
+      exit
+      ;;
+    chmod)
+      exec -a "$(basename "$0") chmod" _cu.persistent_kv.chmod "$@"
+      exit
+      ;;
+    chown)
+      exec -a "$(basename "$0") chown" _cu.persistent_kv.chown "$@"
+      exit
+      ;;
+    configure)
+      exec -a "$(basename "$0") configure" _cu.persistent_kv.configure "$@"
+      exit
+      ;;
+    *)
+      echo "Unrecognized arguments: $arg" >&2
+      exit 2
+      ;;
+  esac
+done
