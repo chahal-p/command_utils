@@ -27,6 +27,9 @@ case "$first_arg" in
     usage
     exit 0
     ;;
+  --verbose)
+    export FLAG_CU_PERSISTENT_KV_DEBUG_MODE=true
+    ;;
   list)
     exec -a "$(basename "$0") list" _cu.persistent_kv.list "$@"
     ;;
