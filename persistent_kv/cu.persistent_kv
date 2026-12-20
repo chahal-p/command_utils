@@ -16,6 +16,7 @@ Subcommands:
 
 Options:
   -h, --help        Show this help message and exit
+      --verbose     Enables error logging
 EOF
 }
 
