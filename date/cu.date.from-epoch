@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-source cu.errors_lib.bash
+source cu.errors_lib.bash || { echo "Failed to source cu.errors_lib.bash" >&2; exit 1; }
 
 parsed_args="$(pflags parse --name "$(basename "${0}")" ---- \
   -l seconds -t number --default '' -h "Input seconds" -- \
