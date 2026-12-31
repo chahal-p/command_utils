@@ -2,13 +2,16 @@
 
 function usage() {
   cat << EOF
-Usage: $(basename "$0") -n  -k  [-h]
+Usage: cu.persistent_kv chown -n  -k  -o  -g  [-h]
 
 Options:
   -n, --namespace   Namespace
   -k, --key         Key
-  -h, --help        show this help message and exit
+  -o, --owner       Owner
+  -g, --group       Group
+  -h, --help        Show this help message and exit
 EOF
+
 }
 
 while [[ $# -gt 0 ]]; do
@@ -35,6 +38,16 @@ while [[ $# -gt 0 ]]; do
       shift || exit 1
       FLAGS_key="$val"
       ;;
+    -o|--owner)
+      [ "$value_found" -eq 0 ] && { echo "No value given for $arg" >&2; exit 2; }
+      shift || exit 1
+      FLAGS_owner="$val"
+      ;;
+    -g|--group)
+      [ "$value_found" -eq 0 ] && { echo "No value given for $arg" >&2; exit 2; }
+      shift || exit 1
+      FLAGS_group="$val"
+      ;;
     --namespace=*)
       val="${arg#--namespace=}"
       FLAGS_namespace="$val"
@@ -51,6 +64,22 @@ while [[ $# -gt 0 ]]; do
       val="${arg#-k=}"
       FLAGS_key="$val"
       ;;
+    --owner=*)
+      val="${arg#--owner=}"
+      FLAGS_owner="$val"
+      ;;
+    -o=*)
+      val="${arg#-o=}"
+      FLAGS_owner="$val"
+      ;;
+    --group=*)
+      val="${arg#--group=}"
+      FLAGS_group="$val"
+      ;;
+    -g=*)
+      val="${arg#-g=}"
+      FLAGS_group="$val"
+      ;;
     *)
       echo "Unrecognized arguments: $arg" >&2
       exit 2
@@ -58,4 +87,4 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-exec _cu.persistent_kv get "${FLAGS_namespace}" "${FLAGS_key}"
+exec _cu.persistent_kv chown "${FLAGS_namespace}" "${FLAGS_key}" "${FLAGS_owner}:${FLAGS_group}"

@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
 
-HIDDEN_NAMESPACE_PREFIX="__cd97e6__"
-
 function usage() {
   cat << EOF
-Usage: $(basename "$0") [-n ] [-h]
+Usage: cu.persistent_kv get -n  -k  [-h]
 
 Options:
   -n, --namespace   Namespace
-  -h, --help        Show this help message and exit
+  -k, --key         Key
+  -h, --help        show this help message and exit
 EOF
 }
 
@@ -31,6 +30,11 @@ while [[ $# -gt 0 ]]; do
       shift || exit 1
       FLAGS_namespace="$val"
       ;;
+    -k|--key)
+      [ "$value_found" -eq 0 ] && { echo "No value given for $arg" >&2; exit 2; }
+      shift || exit 1
+      FLAGS_key="$val"
+      ;;
     --namespace=*)
       val="${arg#--namespace=}"
       FLAGS_namespace="$val"
@@ -39,6 +43,14 @@ while [[ $# -gt 0 ]]; do
       val="${arg#-n=}"
       FLAGS_namespace="$val"
       ;;
+    --key=*)
+      val="${arg#--key=}"
+      FLAGS_key="$val"
+      ;;
+    -k=*)
+      val="${arg#-k=}"
+      FLAGS_key="$val"
+      ;;
     *)
       echo "Unrecognized arguments: $arg" >&2
       exit 2
@@ -46,10 +58,4 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-args=()
-[ -n "${FLAGS_namespace}" ] && args+=("${FLAGS_namespace}")
-if [[ "$FLAGS_CU_PERSISTENT_KV_SHOW_INTERNAL_NAMESPACES" == "true" ]]; then
-  _cu.persistent_kv list "${args[@]}"
-else
-  _cu.persistent_kv list "${args[@]}" | grep -v -e "^${HIDDEN_NAMESPACE_PREFIX}.*"
-fi
+exec _cu.persistent_kv get "${FLAGS_namespace}" "${FLAGS_key}"

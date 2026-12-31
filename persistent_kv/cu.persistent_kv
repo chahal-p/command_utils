@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+
+function usage() {
+  cat << EOF
+Usage: $(basename "$0") [-h] [--verbose] <SUBCOMMAND>
+
+Subcommands:
+  list
+  get
+  set
+  delete
+  etag
+  chmod
+  chown
+  configure
+
+Options:
+  -h, --help        Show this help message and exit
+      --verbose     Enables error logging
+EOF
+}
+
+[[ $# -gt 0 ]] || exit 2
+
+while [[ $# -gt 0 ]]; do
+  arg="$1"
+  shift
+  case "$arg" in
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    --verbose)
+      export FLAG_CU_PERSISTENT_KV_DEBUG_MODE=true
+      ;;
+    list)
+      exec -a "$(basename "$0") list" _cu.persistent_kv.list "$@"
+      exit
+      ;;
+    get)
+      exec -a "$(basename "$0") get" _cu.persistent_kv.get "$@"
+      exit
+      ;;
+    set)
+      exec -a "$(basename "$0") set" _cu.persistent_kv.set "$@"
+      exit
+      ;;
+    delete)
+      exec -a "$(basename "$0") delete" _cu.persistent_kv.delete "$@"
+      exit
+      ;;
+    etag)
+      exec -a "$(basename "$0") etag" _cu.persistent_kv.etag "$@"
+      exit
+      ;;
+    chmod)
+      exec -a "$(basename "$0") chmod" _cu.persistent_kv.chmod "$@"
+      exit
+      ;;
+    chown)
+      exec -a "$(basename "$0") chown" _cu.persistent_kv.chown "$@"
+      exit
+      ;;
+    configure)
+      exec -a "$(basename "$0") configure" _cu.persistent_kv.configure "$@"
+      exit
+      ;;
+    *)
+      echo "Unrecognized arguments: $arg" >&2
+      exit 2
+      ;;
+  esac
+done

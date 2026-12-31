@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-source cu.errors_lib.bash
+source cu.errors_lib.bash || { echo "Failed to source cu.errors_lib.bash" >&2; exit 1; }
 
 [[ $# -lt 3 ]] && { echo "Usage: $(basename "$0") <fd> <timeout> <command> [args...]"; exit 1; }
 

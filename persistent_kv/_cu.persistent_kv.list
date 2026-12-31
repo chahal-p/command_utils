@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
 
+HIDDEN_NAMESPACE_PREFIX="__cd97e6__"
+
 function usage() {
   cat << EOF
-Usage: $(basename "$0") -n  -k  -m  [-h]
+Usage: cu.persistent_kv list [-n ] [-h]
 
 Options:
   -n, --namespace   Namespace
-  -k, --key         Key
-  -m, --mode        Set file mode (as in chmod)
   -h, --help        Show this help message and exit
 EOF
-
 }
 
 while [[ $# -gt 0 ]]; do
@@ -32,16 +31,6 @@ while [[ $# -gt 0 ]]; do
       shift || exit 1
       FLAGS_namespace="$val"
       ;;
-    -k|--key)
-      [ "$value_found" -eq 0 ] && { echo "No value given for $arg" >&2; exit 2; }
-      shift || exit 1
-      FLAGS_key="$val"
-      ;;
-    -m|--mode)
-      [ "$value_found" -eq 0 ] && { echo "No value given for $arg" >&2; exit 2; }
-      shift || exit 1
-      FLAGS_mode="$val"
-      ;;
     --namespace=*)
       val="${arg#--namespace=}"
       FLAGS_namespace="$val"
@@ -50,22 +39,6 @@ while [[ $# -gt 0 ]]; do
       val="${arg#-n=}"
       FLAGS_namespace="$val"
       ;;
-    --key=*)
-      val="${arg#--key=}"
-      FLAGS_key="$val"
-      ;;
-    -k=*)
-      val="${arg#-k=}"
-      FLAGS_key="$val"
-      ;;
-    --mode=*)
-      val="${arg#--mode=}"
-      FLAGS_mode="$val"
-      ;;
-    -m=*)
-      val="${arg#-m=}"
-      FLAGS_mode="$val"
-      ;;
     *)
       echo "Unrecognized arguments: $arg" >&2
       exit 2
@@ -73,4 +46,11 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-exec _cu.persistent_kv chmod "${FLAGS_namespace}" "${FLAGS_key}" "${FLAGS_mode}"
+args=()
+[ -n "${FLAGS_namespace}" ] && args+=("${FLAGS_namespace}")
+if [[ "$FLAG_CU_PERSISTENT_KV_SHOW_INTERNAL_NAMESPACES" == "true" ]]; then
+  _cu.persistent_kv list "${args[@]}"
+else
+  _cu.persistent_kv list "${args[@]}" | grep -v -e "^${HIDDEN_NAMESPACE_PREFIX}.*"
+  exit ${PIPESTATUS[0]}
+fi

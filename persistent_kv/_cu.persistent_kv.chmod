@@ -2,13 +2,12 @@
 
 function usage() {
   cat << EOF
-Usage: $(basename "$0") -n  -k  -o  -g  [-h]
+Usage: cu.persistent_kv chmod -n  -k  -m  [-h]
 
 Options:
   -n, --namespace   Namespace
   -k, --key         Key
-  -o, --owner       Owner
-  -g, --group       Group
+  -m, --mode        Set file mode (as in chmod)
   -h, --help        Show this help message and exit
 EOF
 
@@ -38,15 +37,10 @@ while [[ $# -gt 0 ]]; do
       shift || exit 1
       FLAGS_key="$val"
       ;;
-    -o|--owner)
+    -m|--mode)
       [ "$value_found" -eq 0 ] && { echo "No value given for $arg" >&2; exit 2; }
       shift || exit 1
-      FLAGS_owner="$val"
-      ;;
-    -g|--group)
-      [ "$value_found" -eq 0 ] && { echo "No value given for $arg" >&2; exit 2; }
-      shift || exit 1
-      FLAGS_group="$val"
+      FLAGS_mode="$val"
       ;;
     --namespace=*)
       val="${arg#--namespace=}"
@@ -64,21 +58,13 @@ while [[ $# -gt 0 ]]; do
       val="${arg#-k=}"
       FLAGS_key="$val"
       ;;
-    --owner=*)
-      val="${arg#--owner=}"
-      FLAGS_owner="$val"
+    --mode=*)
+      val="${arg#--mode=}"
+      FLAGS_mode="$val"
       ;;
-    -o=*)
-      val="${arg#-o=}"
-      FLAGS_owner="$val"
-      ;;
-    --group=*)
-      val="${arg#--group=}"
-      FLAGS_group="$val"
-      ;;
-    -g=*)
-      val="${arg#-g=}"
-      FLAGS_group="$val"
+    -m=*)
+      val="${arg#-m=}"
+      FLAGS_mode="$val"
       ;;
     *)
       echo "Unrecognized arguments: $arg" >&2
@@ -87,4 +73,4 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-exec _cu.persistent_kv chown "${FLAGS_namespace}" "${FLAGS_key}" "${FLAGS_owner}:${FLAGS_group}"
+exec _cu.persistent_kv chmod "${FLAGS_namespace}" "${FLAGS_key}" "${FLAGS_mode}"

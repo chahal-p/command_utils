@@ -10,8 +10,7 @@ then
 fi
 
 function cu.pathadd() {
-  local p="$(realpath "$1")"
-  [[ ":$PATH:" == *":$p:"* ]] || export PATH="$p:$PATH"
+  [[ ":$PATH:" == *":${1}:"* ]] || export PATH="${1}:${PATH}"
 }
 
 cu.pathadd "${HOME}/.local/bin"
@@ -35,7 +34,7 @@ function cu.python.venv-activate() {
 }
 
 # Exported flags
-export FLAGS_CU_PERSISTENT_KV_DEBUG_MODE="false"
-export FLAGS_CU_PERSISTENT_KV_SHOW_INTERNAL_NAMESPACES="false"
+export FLAG_CU_PERSISTENT_KV_DEBUG_MODE="false"
+export FLAG_CU_PERSISTENT_KV_SHOW_INTERNAL_NAMESPACES="false"
 
-source <(cu.persistent_source.print_sourceable --sh zsh)
+source <(cu.persistent_source print_sourceable --sh zsh)
