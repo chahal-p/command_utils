@@ -18,6 +18,7 @@ done
 parsed_args=$(pflags parse --name "$(basename "$0")" --usage "$(basename "$0") [options...] -- <command> [args...]" ---- \
   -s c -l confirm -t bool -h "Show command and ask for confirmation before running" -- \
   -l cwd -t string --default '' -h "Change working dir before executing command" -- \
+  -s e -l env -t string --default '' -h "Set environment variables e.g.: KEY=VALUE, can be specified multiple times for multiple envs." -- \
   -s v -l verbose -t bool -h "Show command and run" -- \
   -s l -l line -t bool -h "Execute the command for each line of input from stdin.\nUse {} to refer the line of input in the command.\n Example: echo \"{}\".\n Default: false" -- \
   -s t -l timeout -t number --default '' -h "Timeout for the command.\n Once the timeout is reached, the specified signal will be sent to the command" -- \
@@ -31,12 +32,18 @@ It only takes one value any addtional args to the command must be wrapped in a s
 
 eval set -- "${parsed_args}"
 
+FLAGS_envs=()
+
 while [[ $# -gt 0 ]]; do
   [[ "$1" == "--" ]] && { shift; break; }
   case $1 in
     --help)
       printf '%s' "$2"
       exit 0
+      ;;
+    --env)
+      [ -n "$2" ] && FLAGS_envs+=( "$2" )
+      shift 2
       ;;
     *)
       arg_name="${1#-}"
@@ -110,5 +117,16 @@ lock_timeout=""
 [[ "$FLAGS_line" == "true" ]] && cmd_and_args=( _cu.command.lines "${cmd_and_args[@]}" )
 [[ -n "$FLAGS_lock_file" ]] && cmd_and_args=( _cu.command.lock "$FLAGS_lock_file" "$lock_timeout" "${cmd_and_args[@]}" )
 [[ -n "$FLAGS_timeout" ]] && cmd_and_args=( _cu.command.timeout "$FLAGS_timeout" "$FLAGS_signal" "$FLAGS_kill_after" "${cmd_and_args[@]}" )
+
+for kv in "${FLAGS_envs[@]}"; do
+  if [[ "$kv" == *\=* ]]; then
+    key="${kv%%=*}"
+    [ "$key" == "cmd_and_args" ] && cu.errors.die "Env key can not be $key"
+    val="${kv#*=}"
+    export "${key}"="${val}" || cu.errors.die "Invalid env variable format: $kv"
+  else
+    cu.errors.die "${kv} is not in KEY=VALUE format"
+  fi
+done
 
 exec "${cmd_and_args[@]}"
