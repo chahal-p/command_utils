@@ -27,7 +27,7 @@ EOF
 
 set -eo pipefail
 
-source cu.errors_lib.bash || exit
+source cu.errors_lib.bash || { echo "Failed to source cu.errors_lib.bash" >&2; exit 1; }
 
 
 OPERATION="$1"
